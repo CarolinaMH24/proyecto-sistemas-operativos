@@ -1,75 +1,17 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: app-config
-data:
-  NODE_ENV: "production"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: app-secret
-type: Opaque
-data:
-  # La contraseña "clave123" codificada en Base64
-  DB_PASSWORD: Y2xhdmUxMjM=
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: mi-app-deployment
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: mi-app
-  template:
-    metadata:
-      labels:
-        app: mi-app
-    spec:
-      containers:
-      - name: contenedor-app
-        image: carolinamuxin/mi-app-so:v1
-        ports:
-        - containerPort: 3000
-        resources:
-          limits:
-            cpu: "200m"      # Restricción de cgroups a nivel de Kernel para CPU
-            memory: "150Mi"  # Restricción de cgroups para Memoria
-          requests:
-            cpu: "100m"
-            memory: "100Mi"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 3000
-          initialDelaySeconds: 10
-          periodSeconds: 15
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 3000
-          initialDelaySeconds: 5
-          periodSeconds: 10
-        envFrom:
-        - configMapRef:
-            name: app-config
-        env:
-        - name: DB_PASS
-          valueFrom:
-            secretKeyRef:
-              name: app-secret
-              key: DB_PASSWORD
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: mi-app-service
-spec:
-  type: LoadBalancer
-  ports:
-  - port: 80
-    targetPort: 3000
-  selector:
-    app: mi-app
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build the Docker image
+      run: |
+        cd app
+        docker build . --file Dockerfile

@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proyecto-so-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: proyecto-so
+  template:
+    metadata:
+      labels:
+        app: proyecto-so
+    spec:
+      containers:
+      - name: app
+        image: node:18
+        ports:
+        - containerPort: 3000
