@@ -1,0 +1,12 @@
+{
+  "name": "api-sistemas-operativos",
+  "version": "1.0.0",
+  "description": "Proyecto Final de SO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
